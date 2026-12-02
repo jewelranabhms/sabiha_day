@@ -184,6 +184,18 @@ export const seed = {
 
   updates: [
     {
+      id: 'u-0',
+      title: 'অপারেশন সফল',
+      content:
+        'আজ সাবিহার অপারেশন সফলভাবে সম্পন্ন হয়েছে। আলহামদুলিল্লাহ! ডাক্তাররা বলছেন এখন সে বিশ্রামে আছে এবং রিকভারি ভালো যাচ্ছে। সবাইকে ধন্যবাদ — আপনার দোয়াই তার সবচেয়ে বড় শক্তি।',
+      updateType: 'important',
+      published: true,
+      publishedAt: stamp(0, 21),
+      notifyApp: true,
+      createdBy: ADMIN_USER_ID,
+      createdAt: stamp(0, 20.75),
+    },
+    {
       id: 'u-1',
       title: "Today's Update",
       content:
@@ -222,6 +234,16 @@ export const seed = {
   ],
 
   treatment_events: [
+    {
+      id: 't-0',
+      title: 'Operation (অপারেশন)',
+      description: 'অপারেশন সফলভাবে সম্পন্ন হয়েছে। সাবিহা এখন বিশ্রামে — রিকভারি ভালো যাচ্ছে।',
+      eventDate: day(0),
+      eventType: 'treatment',
+      status: 'completed',
+      visibility: 'public',
+      createdAt: stamp(0, 18),
+    },
     {
       id: 't-1',
       title: 'Diagnosis',
@@ -278,7 +300,7 @@ export const seed = {
     { id: 'd-1', donorName: 'নাম প্রকাশে অনিচ্ছুক', amount: 5000, method: 'bKash', transactionReference: 'BK7H2X9P1Q', note: null, verified: true, createdAt: stamp(-5, 14) },
     { id: 'd-2', donorName: 'তানভীর আহমেদ', amount: 2500, method: 'Nagad', transactionReference: 'NG4K8M2L7R', note: null, verified: true, createdAt: stamp(-4, 16) },
     { id: 'd-3', donorName: 'কলেজ ব্যাচ ২২', amount: 21000, method: 'bKash', transactionReference: 'BK9P3T5Y6U', note: 'পুরো ব্যাচের পক্ষ থেকে', verified: true, createdAt: stamp(-3, 11) },
-    { id: 'd-4', donorName: 'সুমাইয়া', amount: 1000, method: 'Rocket', transactionReference: 'RK2V6N8B1C', note: null, verified: false, createdAt: stamp(-1, 18) },
+    { id: 'd-4', donorName: 'সুমাইয়া', amount: 1000, method: 'Nagad', transactionReference: 'NG6T4R8Y2U', note: null, verified: false, createdAt: stamp(-1, 18) },
   ],
 
   fund_goal: [

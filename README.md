@@ -85,7 +85,7 @@ npm run seed
 | `/write` | ❤️ সাবিহাকে লিখুন — the primary CTA. Name, message, 6 categories, anonymous option. Always lands as `pending`. |
 | `/messages` | Message Wall — approved only, filterable by category, paginated with "আরও দেখুন" |
 | `/journey` | Treatment Journey timeline + all published updates |
-| `/donate` | bKash · Nagad · Rocket, copy-to-clipboard, How to Donate, transparent fund progress, donor report form |
+| `/donate` | bKash · Nagad, copy-to-clipboard, How to Donate, fund progress synced from the family's public sheet, স্বচ্ছতা ড্যাশবোর্ড card, donor report form |
 | `/about` | Who is Sabiha? — deliberately short, no medical detail |
 | `/privacy` | What is public, what is hers, who can see what |
 
@@ -279,14 +279,18 @@ sabiha_day/
 │   │   ├── admin/              ◈ dashboard (login + (dashboard) group)
 │   │   └── api/                messages · donations · day/upload · day/media · day/export
 │   ├── components/
+│   ├── integrations/
+│   │   └── sheet-inbox.gs      Google Apps Script — mirrors messages/donations into a sheet
 │   ├── lib/
 │   │   ├── db/                 Store interface · local · supabase · types · seed
 │   │   ├── auth.ts             HMAC sessions, scrypt PIN, admin password
 │   │   ├── queries.ts          read helpers + detectHardDay()
+│   │   ├── sheet.ts            family transparency sheet → fund bar (300s cache)
+│   │   ├── family-inbox.ts     fire-and-forget mirror to SHEET_INBOX_URL
 │   │   ├── site.ts             ★ content config — edit this for day-to-day changes
 │   │   └── format.ts           Bangla dates, numbers, relative days
 │   ├── data/                   local JSON store + private uploads (gitignored)
-│   ├── public/sabiha.jpg       ★ replace with her real photo
+│   ├── public/sabiha.jpg       ★ her real portrait (700×700)
 │   └── scripts/seed.mjs
 │
 ├── app/                        🌱 Sabiha's Day — Expo / React Native
@@ -310,7 +314,8 @@ sabiha_day/
 | What | Where |
 |---|---|
 | 🖼 **Her photo** | Replace `website/public/sabiha.jpg` (one file, appears everywhere). For the mobile app, upload to the `public-media` bucket and set `sabiha_profile.photo_url`. |
-| 💳 **Donation numbers & fund target** | Numbers: `website/lib/site.ts` → `donation.channels`. Target: Admin → Donations → *Fund target*. |
+| 💳 **Donation numbers & fund target** | Numbers: `website/lib/site.ts` → `donation.channels` (bKash & Nagad — `01600007085`). Target: Admin → Donations → *Fund target*. |
+| 📊 **Transparency sheet** | The family's public ledger link: `website/lib/site.ts` → `donation.transparencyUrl` (or `SHEET_CSV_URL` env). The fund bar reads its "মোট উত্তোলন" value every 5 minutes. |
 | 📝 **Daily content** | Admin dashboard — never code. |
 
 ---

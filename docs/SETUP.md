@@ -153,11 +153,46 @@ ADMIN_PASSWORD=…                # long, random — the dashboard depends on it
 SESSION_SECRET=…                # openssl rand -hex 32
 SABIHA_PASSWORD=…               # only if you use the web /day preview in prod
 NEXT_PUBLIC_SITE_URL=https://your-domain.com
+SHEET_CSV_URL=                  # optional — exact CSV export URL of the family transparency sheet
+SHEET_INBOX_URL=                # optional — Apps Script /exec URL that mirrors posts into a sheet
 ```
 
 > 🔒 In production, `ADMIN_PASSWORD` and `SABIHA_PASSWORD` are **required**.
 > Without them the login forms refuse every attempt — the demo passwords are
 > disabled outside development on purpose.
+
+---
+
+## Stage 2.5 — Transparency sheet & family inbox (optional, recommended)
+
+The family can keep the real fund ledger — and a copy of every message and
+donation report — in a Google Sheet. Two independent pieces:
+
+### A. The fund bar reads the family's sheet
+
+1. Create a Google Sheet with the ledger; write the running total in a row
+   whose first cell contains **মোট উত্তোলন** (e.g. `মোট উত্তোলন | 125000`).
+2. Share it as **Anyone with the link → Viewer**.
+3. Point the site at it — either:
+   * paste the link into `website/lib/site.ts` → `donation.transparencyUrl`
+     (the CSV export URL is derived automatically), or
+   * set `SHEET_CSV_URL` in the environment to the exact
+     `…/export?format=csv` URL (no code change needed).
+4. The site polls the export at most every **300 seconds**; the value next to
+   the label drives the public fund bar. If the sheet is unreachable the bar
+   falls back to the sum of verified donations and says so.
+
+### B. Messages & donations are mirrored into a sheet (inbox)
+
+1. In the family's sheet: **Extensions → Apps Script** — paste
+   `website/integrations/sheet-inbox.gs` and save.
+2. **Deploy → New deployment → Web app** — *Execute as: Me*,
+   *Who has access: Anyone*. Authorise, then copy the `…/exec` URL.
+3. Set that URL as `SHEET_INBOX_URL` in the environment and redeploy.
+4. Every `POST /api/messages` and `POST /api/donations` now also appends a row
+   to the `Messages` / `Donations` tabs — fire-and-forget, so a slow or broken
+   script can never lose a visitor's submission (the database stays the source
+   of truth). Keep the `/exec` URL secret; test it with a browser GET first.
 
 ### Local JSON store on Vercel?
 
@@ -221,8 +256,10 @@ npx expo start          # scan the QR with the Expo Go app
 
 | # | Task | Where |
 |---|---|---|
-| 1 | Replace the placeholder portrait with her real photo | `./scripts/set-photo.sh photo.jpg` — or upload `website/public/sabiha.jpg` straight on GitHub (see below) |
-| 2 | Enter the real bKash / Nagad / Rocket numbers | `website/lib/site.ts` → `donation.channels` |
+| 1 | ~~Replace the placeholder portrait~~ ✅ done — real 700×700 photo installed | `website/public/sabiha.jpg` (swap again any time with `./scripts/set-photo.sh photo.jpg`) |
+| 2 | ~~Enter the real bKash / Nagad numbers~~ ✅ done — `01600007085` for both; Rocket removed | `website/lib/site.ts` → `donation.channels` |
+| 2b | Publish the family transparency sheet and link it | `donation.transparencyUrl` or `SHEET_CSV_URL` — see Stage 2.5 |
+| 2c | *(Optional)* Deploy the sheet inbox script | `website/integrations/sheet-inbox.gs` → `SHEET_INBOX_URL` — see Stage 2.5 |
 | 3 | Set the real fund target | Admin → Donations → *Fund target* |
 | 4 | Fill in her batch and college | Admin → Settings → Public profile |
 | 5 | Delete the demo messages / updates / donations | Admin → each tab → 🗑 |
@@ -238,7 +275,7 @@ npx expo start          # scan the QR with the Expo Go app
 
 | Symptom | Cause |
 |---|---|
-| Her photo won't arrive through chat attachment | Some environments deliver images to the agent as view-only content, never as a file. Three routes that always work: **(a)** upload it on GitHub — repository → branch `arena/01a075a7-sabiha-day` → `website/public/` → *Add file → Upload files*, name it `sabiha.jpg`, commit; **(b)** on whoever's machine has the repo: `./scripts/set-photo.sh photo.jpg`, commit, push; **(c)** swap the file on the deployment machine before/after deploying. The site only ever reads that one path. |
+| Her photo won't arrive through chat attachment | Some environments deliver images to the agent as view-only content, never as a file. Three routes that always work: **(a)** upload it on GitHub — repository → your working branch → `website/public/` → *Add file → Upload files*, name it `sabiha.jpg`, commit; **(b)** on whoever's machine has the repo: `./scripts/set-photo.sh photo.jpg`, commit, push; **(c)** swap the file on the deployment machine before/after deploying. The site only ever reads that one path. |
 | Private screens empty after switching to Supabase | `app_users.auth_id` not linked to `auth.users` — see 1.4 |
 | `DATA_SOURCE=supabase but Supabase env vars are missing` | `.env` not loaded; check it is in the **repo root** *and* in Vercel |
 | Message submitted but nothing appears | That's correct — it's `pending`. Admin → Messages → Approve |

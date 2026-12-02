@@ -24,6 +24,7 @@ on conflict do nothing;
 
 -- ── treatment journey (public timeline) ─────────────────────────────────
 insert into treatment_events (title, description, event_date, event_type, status, visibility) values
+  ('Operation',           'অপারেশন সফলভাবে সম্পন্ন হয়েছে। সাবিহা এখন বিশ্রামে — রিকভারি ভালো যাচ্ছে।', current_date,      'treatment',    'completed', 'public'),
   ('Diagnosis',            'চিকিৎসকদের পরামর্শে পরবর্তী ধাপ নির্ধারণ করা হয়েছে।',        current_date - 20, 'health',       'completed', 'public'),
   ('Treatment started',    'চিকিৎসা শুরু হয়েছে। পরিবার ও চিকিৎসকদের পর্যবেক্ষণে আছেন।',   current_date - 10, 'treatment',    'completed', 'public'),
   ('First Chemotherapy',   'আজ সাবিহার প্রথম chemotherapy দেওয়ার সিদ্ধান্ত নেওয়া হয়েছে।', current_date + 1,  'chemotherapy', 'scheduled', 'public'),
@@ -33,6 +34,9 @@ insert into treatment_events (title, description, event_date, event_type, status
 
 -- ── updates ─────────────────────────────────────────────────────────────
 insert into updates (title, content, update_type, published, published_at, notify_app) values
+  ('অপারেশন সফল',
+   'আজ সাবিহার অপারেশন সফলভাবে সম্পন্ন হয়েছে। আলহামদুলিল্লাহ! ডাক্তাররা বলছেন এখন সে বিশ্রামে আছে এবং রিকভারি ভালো যাচ্ছে। সবাইকে ধন্যবাদ — আপনার দোয়াই তার সবচেয়ে বড় শক্তি।',
+   'important', true, now(), true),
   ('Today''s Update',
    'আজ সাবিহার শারীরিক অবস্থা মোটামুটি স্থিতিশীল। আগামীকাল chemotherapy দেওয়ার পরিকল্পনা রয়েছে।',
    'general', true, now(), false),

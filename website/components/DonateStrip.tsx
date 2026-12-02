@@ -6,7 +6,17 @@ import { toBnNum } from '@/lib/format';
 import { cn } from './cn';
 import { Button, Container, Eyebrow, Heading, Lead } from './ui';
 
-type Fund = { received: number; target: number; label: string; donors: number; percent: number };
+type Fund = {
+  received: number;
+  target: number;
+  label: string;
+  donors: number;
+  percent: number;
+  /** 'sheet' → driven by the family transparency sheet; 'donations' → verified rows. */
+  source?: 'sheet' | 'donations';
+  /** Server-rendered sync status line (see lib/queries.ts → fundSummary). */
+  syncNote?: string | null;
+};
 
 /** Copies a number to the clipboard with a gentle confirmation. */
 function CopyButton({ value }: { value: string }) {
@@ -189,6 +199,19 @@ export function DonateStrip({ fund, preview = false }: { fund: Fund; preview?: b
           <p className="mt-3 font-bn text-[11px] leading-relaxed text-faint">
             সব donation ম্যানুয়ালি যাচাই করা হয়। যাচাইয়ের পরই মোট যোগ করা হয়।
           </p>
+          {fund.syncNote && (
+            <p
+              className={cn(
+                'mt-2 flex items-start gap-1.5 rounded-2xl px-3 py-2 font-bn text-[11px] leading-relaxed',
+                fund.source === 'sheet'
+                  ? 'bg-sage-50 text-sage-700'
+                  : 'bg-cream text-faint',
+              )}
+            >
+              <span aria-hidden className="mt-px">🔄</span>
+              <span>{fund.syncNote}</span>
+            </p>
+          )}
         </div>
 
         {!preview && (

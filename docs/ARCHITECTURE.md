@@ -136,6 +136,52 @@ updates.published = true
 
 ---
 
+## The transparency sheet bridge (fund bar)
+
+The family keeps the real fund ledger in a **public Google Sheet**. The site
+never writes to it — it only reads, politely:
+
+```
+Family edits the sheet ──► shared "anyone with the link → Viewer"
+                                   │
+        lib/sheet.ts polls the CSV export (…/export?format=csv)
+        at most once every 300s (cache is per serverless instance)
+                                   ↓
+        value beside "মোট উত্তোলন" ──► fundSummary() ──► fund bar on / and /donate
+                                   │
+        sheet unreachable ────────► fallback: sum of verified donations
+```
+
+* Where to point it: `SHEET_CSV_URL` (env, exact export URL) or
+  `site.donation.transparencyUrl` in `lib/site.ts` (CSV URL derived from the
+  `/spreadsheets/d/…` link, `gid` preserved).
+* The /donate page carries a **স্বচ্ছতা ড্যাশবোর্ড** card that links straight
+  to the sheet, and the fund card shows a sync line ("শেষ সিঙ্ক …") computed
+  on the server so it is identical on every render.
+* Every failure mode — unset URL, 404, timeout, missing label — is silent and
+  falls back to the verified-donation total. The donate page never breaks.
+
+## The family inbox (fire-and-forget)
+
+`POST /api/messages` and `POST /api/donations` also mirror every row into the
+family's sheet through a Google Apps Script web app
+(`website/integrations/sheet-inbox.gs`):
+
+```
+visitor submits ──► database row  ← the source of truth
+              └──► lib/family-inbox.ts
+                     scheduled with after() — runs after the response is sent
+                     5s timeout · never throws · never blocks
+                        ↓ POST {kind:'message'|'donation', …}
+                   Apps Script ──► "Messages" / "Donations" sheet tabs
+```
+
+Configured by `SHEET_INBOX_URL`; unset means the mirror is silently disabled
+and the API behaves exactly as before. The database row is written first —
+the sheet is a convenience copy for the family, never a requirement.
+
+---
+
 ## Data model
 
 ```

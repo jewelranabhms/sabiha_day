@@ -65,6 +65,16 @@ export function relativeDayBn(input: string | Date) {
   return `${toBnNum(Math.abs(diff))} দিন আগে`;
 }
 
+/** "এইমাত্র" / "৫ মিনিট আগে" / "২ ঘণ্টা আগে" — for the sheet-sync line. */
+export function agoBn(epochMs: number, now = Date.now()) {
+  const mins = Math.max(0, Math.round((now - epochMs) / 60_000));
+  if (mins < 1) return 'এইমাত্র';
+  if (mins < 60) return `${toBnNum(mins)} মিনিট আগে`;
+  const hrs = Math.round(mins / 60);
+  if (hrs < 24) return `${toBnNum(hrs)} ঘণ্টা আগে`;
+  return `${toBnNum(Math.round(hrs / 24))} দিন আগে`;
+}
+
 export function greetingBn(d = new Date()) {
   const h = d.getHours();
   if (h < 5) return 'শুভ রাত';
