@@ -10,7 +10,11 @@
  *      website/public/sabiha.jpg
  *    (or change `photo` below to any path / URL).
  *
- *  ▸ To replace the mobile numbers: edit `donation.channels` below.
+ *  ▸ The mobile numbers live in `donation.channels` below (family-confirmed:
+ *    bKash & Nagad only — same number for both).
+ *  ▸ The family's public ledger is a Google Sheet: put its link in
+ *    `donation.transparencyUrl`. The fund bar reads the "মোট উত্তোলন"
+ *    value from that sheet's CSV export every 5 minutes (lib/sheet.ts).
  *  ▸ Never put a bKash/Nagad PIN or password anywhere in this repo.
  * ─────────────────────────────────────────────────────────────────────────
  */
@@ -45,22 +49,29 @@ export const site = {
     { href: '/about', label: 'About' },
   ],
 
-  /** Donation — numbers are placeholders until the family confirms them. */
+  /** Donation — numbers confirmed by the family (bKash & Nagad, same number). */
   donation: {
     intro:
       'সাবিহার চিকিৎসার এই সময়ে আপনার সহযোগিতা তার পরিবারের জন্য গুরুত্বপূর্ণ সহায়তা হতে পারে।',
     disclaimer:
       'সাবধানতা: কোনো payment PIN, password বা OTP কারও সঙ্গে শেয়ার করবেন না — এই ওয়েবসাইটের কেউ তা কখনো চাইবে না।',
     channels: [
-      { id: 'bkash',  label: 'bKash',  type: 'Personal', number: '01XXXXXXXXX', note: 'Send Money' },
-      { id: 'nagad',  label: 'Nagad',  type: 'Personal', number: '01XXXXXXXXX', note: 'Send Money' },
-      { id: 'rocket', label: 'Rocket', type: 'Personal', number: '01XXXXXXXXX', note: 'Send Money' },
+      { id: 'bkash', label: 'bKash', type: 'Personal', number: '01600007085', note: 'Send Money' },
+      { id: 'nagad', label: 'Nagad', type: 'Personal', number: '01600007085', note: 'Send Money' },
     ],
     fundLabel: 'Treatment Fund',
     /** Fallback target used only when no `fund_goal` row exists yet. */
     defaultTarget: 500000,
+    /**
+     * The family's PUBLIC Google Sheet — the real fund ledger.
+     * Share it as "Anyone with the link → Viewer", then paste the link here.
+     * The CSV export of this sheet (or SHEET_CSV_URL in the environment)
+     * drives the "মোট উত্তোলন" value on the public fund bar.
+     */
+    transparencyUrl:
+      'https://docs.google.com/spreadsheets/d/FAMILY-TRANSPARENCY-SHEET-ID/edit#gid=0',
     howTo: [
-      'bKash / Nagad / Rocket অ্যাপ খুলে "Send Money" নির্বাচন করুন।',
+      'bKash / Nagad অ্যাপ খুলে "Send Money" নির্বাচন করুন।',
       'উপরের নম্বরে টাকা পাঠান।',
       'Transaction ID (TrxID) টি সংরক্ষণ করুন।',
       'নিচের ফর্মে আপনার নাম, পরিমাণ ও TrxID জানান — পরিবার যাচাই করে তালিকাভুক্ত করবে।',

@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { db } from '@/lib/db';
+import { mirrorToFamilyInbox } from '@/lib/family-inbox';
 
 export const dynamic = 'force-dynamic';
 
@@ -42,6 +43,20 @@ export async function POST(req: Request) {
     transactionReference: d.transactionReference ?? null,
     note: d.note ?? null,
     verified: false,
+  });
+
+  // Fire-and-forget: mirror into the family's Google Sheet inbox (no-op
+  // unless SHEET_INBOX_URL is set). The response never waits for the sheet.
+  mirrorToFamilyInbox({
+    kind: 'donation',
+    id: row.id,
+    donorName: row.donorName,
+    amount: row.amount,
+    method: row.method,
+    transactionReference: row.transactionReference,
+    note: row.note,
+    verified: row.verified,
+    createdAt: row.createdAt,
   });
 
   return NextResponse.json({ ok: true, id: row.id, verified: false }, { status: 201 });

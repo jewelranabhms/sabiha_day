@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { db } from '@/lib/db';
 import { site } from '@/lib/site';
+import { mirrorToFamilyInbox } from '@/lib/family-inbox';
 
 export const dynamic = 'force-dynamic';
 
@@ -56,6 +57,18 @@ export async function POST(req: Request) {
     status: 'pending',
     moderatorNote: null,
     approvedAt: null,
+  });
+
+  // Fire-and-forget: mirror into the family's Google Sheet inbox (no-op
+  // unless SHEET_INBOX_URL is set). The response never waits for the sheet.
+  mirrorToFamilyInbox({
+    kind: 'message',
+    id: message.id,
+    name: message.name,
+    category: message.category,
+    message: message.message,
+    anonymous: message.anonymous,
+    createdAt: message.createdAt,
   });
 
   return NextResponse.json({ ok: true, id: message.id, status: 'pending' }, { status: 201 });

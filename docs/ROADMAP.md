@@ -35,8 +35,10 @@ These are content and infrastructure, not features.
 
 | # | Task | Where | Owner |
 |---|---|---|---|
-| 1 | **Add her real photo** | replace `website/public/sabiha.jpg` | family |
-| 2 | **Real bKash / Nagad / Rocket numbers** | `website/lib/site.ts` → `donation.channels` | family |
+| 1 | ~~Add her real photo~~ ✅ done — real 700×700 portrait installed | `website/public/sabiha.jpg` | family |
+| 2 | ~~Real bKash / Nagad numbers~~ ✅ done — `01600007085` (both); Rocket removed | `website/lib/site.ts` → `donation.channels` | family |
+| 2b | **Publish the family transparency sheet** (public Google Sheet, link-only viewer) and link it | `website/lib/site.ts` → `donation.transparencyUrl`, or `SHEET_CSV_URL` env | family |
+| 2c | *(Optional)* **Deploy the sheet inbox script** so every message/donation is mirrored into a sheet | `website/integrations/sheet-inbox.gs` → `SHEET_INBOX_URL` env | dev |
 | 3 | **Real fund target** | Admin → Donations → Fund target | family |
 | 4 | **Batch + college details** | Admin → Settings → Public profile | family |
 | 5 | Create the Supabase project and run the three SQL files | `database/` | dev |
@@ -46,8 +48,10 @@ These are content and infrastructure, not features.
 | 9 | Add app icons + splash (`app/assets/*.png`) | `app/app.json` | dev |
 | 10 | First `eas build -p android --profile preview` → install the APK | `app/` | dev |
 
-> Until #1 and #2 are done the site is publishable but should not be shared —
-> the portrait is a placeholder and the donation numbers are `01XXXXXXXXX`.
+> #1 and #2 are done: the real portrait is installed and the bKash/Nagad
+> number (`01600007085`) is live. The site is ready to share — linking the
+> family transparency sheet (#2b) is recommended so the fund bar shows the
+> family's own numbers.
 
 ---
 

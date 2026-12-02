@@ -1,6 +1,8 @@
 
 import { db } from './db';
 import { site } from './site';
+import { getSheetFund } from './sheet';
+import { agoBn } from './format';
 import type {
   Donation, Dua, Message, Profile, TreatmentEvent, Update,
 } from './db/types';
@@ -58,21 +60,41 @@ export async function publicTreatmentEvents(): Promise<TreatmentEvent[]> {
     .sort((a, b) => (a.eventDate < b.eventDate ? -1 : 1));
 }
 
+/**
+ * The public fund numbers.
+ *
+ * Primary source: the family's transparency Google Sheet — the value next
+ * to the "মোট উত্তোলন" label, polled at most every 300s (lib/sheet.ts).
+ * Fallback: the sum of verified donations in the database, exactly as
+ * before. `syncNote` is a ready-to-render Bangla status line so the client
+ * component never has to compute a relative time itself (no hydration drift).
+ */
 export async function fundSummary() {
-  const [donations, goalRows] = await Promise.all([
+  const [donations, goalRows, sheet] = await Promise.all([
     db().all('donations'),
     db().all('fund_goal'),
+    getSheetFund(),
   ]);
-  const received = (donations as Donation[])
-    .filter((d) => d.verified)
-    .reduce((sum, d) => sum + Number(d.amount || 0), 0);
+  const verified = (donations as Donation[]).filter((d) => d.verified);
+  const verifiedSum = verified.reduce((sum, d) => sum + Number(d.amount || 0), 0);
+
+  const fromSheet = sheet?.totalWithdrawn ?? null;
+  const received = fromSheet !== null ? fromSheet : verifiedSum;
   const target = Number(goalRows[0]?.target || site.donation.defaultTarget);
+
   return {
     received,
     target,
     label: goalRows[0]?.label || site.donation.fundLabel,
-    donors: (donations as Donation[]).filter((d) => d.verified).length,
+    donors: verified.length,
     percent: target > 0 ? Math.min(100, Math.round((received / target) * 100)) : 0,
+    /** 'sheet' → the sheet's "মোট উত্তোলন" drives the bar; 'donations' → verified rows. */
+    source: (fromSheet !== null ? 'sheet' : 'donations') as 'sheet' | 'donations',
+    /** Sync status line for the fund card — computed on the server, stable across renders. */
+    syncNote:
+      fromSheet !== null && sheet
+        ? `পরিবারের স্বচ্ছতা শিট থেকে হালনাগাদ · শেষ সিঙ্ক ${agoBn(sheet.fetchedAt)}`
+        : 'এখন সাইটের যাচাইকৃত donation হিসাব দেখানো হচ্ছে — শিট সিঙ্ক হলে হিসাবটি নিজেই হালনাগাদ হবে।',
   };
 }
 
