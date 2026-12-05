@@ -64,12 +64,13 @@ export const site = {
     defaultTarget: 500000,
     /**
      * The family's PUBLIC Google Sheet — the real fund ledger.
-     * Share it as "Anyone with the link → Viewer", then paste the link here.
+     * Share it as "Anyone with the link → Viewer".
      * The CSV export of this sheet (or SHEET_CSV_URL in the environment)
-     * drives the "মোট উত্তোলন" value on the public fund bar.
+     * drives the public fund bar + the transaction ledger on /donate
+     * (lib/sheet.ts). Columns: Bkash 1 (TrxID + amount), Nagad, P2P, Bank.
      */
     transparencyUrl:
-      'https://docs.google.com/spreadsheets/d/FAMILY-TRANSPARENCY-SHEET-ID/edit#gid=0',
+      'https://docs.google.com/spreadsheets/d/1qxc2ljJDJEtg1lyux1_NIGiZTeCdqQtEOp55qOkvumo/edit#gid=0',
     howTo: [
       'bKash / Nagad অ্যাপ খুলে "Send Money" নির্বাচন করুন।',
       'উপরের নম্বরে টাকা পাঠান।',

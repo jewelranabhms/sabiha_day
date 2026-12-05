@@ -1,28 +1,27 @@
 import type { Metadata } from 'next';
 import { Container, Button, Eyebrow, Heading, Lead, Leaf } from '@/components/ui';
-import { Timeline } from '@/components/Timeline';
 import { UpdateCard } from '@/components/UpdateCard';
-import { publishedUpdates, publicTreatmentEvents } from '@/lib/queries';
+import { publishedUpdates } from '@/lib/queries';
 
 export const metadata: Metadata = {
-  title: 'Journey & Updates',
+  title: 'Updates',
   description: 'সাবিহার চিকিৎসা journey এবং সর্বশেষ খবর — পরিবারের অনুমোদন নিয়ে প্রকাশিত।',
 };
 
 export const dynamic = 'force-dynamic';
 
 export default async function JourneyPage() {
-  const [updates, events] = await Promise.all([publishedUpdates(50), publicTreatmentEvents()]);
+  const [updates] = await Promise.all([publishedUpdates(50)]);
   const [latest, ...rest] = updates;
 
   return (
     <div className="py-14 sm:py-20">
       <Container>
         <div className="text-center">
-          <Eyebrow>🌱 Treatment Journey</Eyebrow>
-          <Heading as="h1" className="mt-3">Sabiha&apos;s Treatment Journey</Heading>
+          <Eyebrow>📢 সর্বশেষ খবর</Eyebrow>
+          <Heading as="h1" className="mt-3">Sabiha&apos;s Updates</Heading>
           <Lead className="mx-auto mt-3 max-w-xl">
-            প্রতিটি ধাপ পরিবার ও চিকিৎসকদের অনুমতি নিয়ে প্রকাশিত হয়। এখানে কোনো
+            পরিবার ও চিকিৎসকদের অনুমোদন लेकर প্রকাশিত সর্বশেষ খবর। এখানে কোনো
             medical speculation থাকবে না।
           </Lead>
         </div>
@@ -40,14 +39,6 @@ export default async function JourneyPage() {
             </div>
           </section>
         )}
-
-        {/* ── timeline ── */}
-        <section className="mt-14">
-          <h2 className="font-bn text-xl font-semibold text-ink">Timeline</h2>
-          <div className="mt-6">
-            <Timeline events={events} />
-          </div>
-        </section>
 
         {/* ── earlier updates ── */}
         {rest.length > 0 && (

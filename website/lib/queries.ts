@@ -1,7 +1,7 @@
 
 import { db } from './db';
 import { site } from './site';
-import { getSheetFund } from './sheet';
+import { getSheetFund, getSheetLedger, type SheetLedger } from './sheet';
 import { agoBn } from './format';
 import type {
   Donation, Dua, Message, Profile, TreatmentEvent, Update,
@@ -88,7 +88,7 @@ export async function fundSummary() {
     label: goalRows[0]?.label || site.donation.fundLabel,
     donors: verified.length,
     percent: target > 0 ? Math.min(100, Math.round((received / target) * 100)) : 0,
-    /** 'sheet' → the sheet's "মোট উত্তোলন" drives the bar; 'donations' → verified rows. */
+    /** 'sheet' → the family ledger drives the bar; 'donations' → verified rows. */
     source: (fromSheet !== null ? 'sheet' : 'donations') as 'sheet' | 'donations',
     /** Sync status line for the fund card — computed on the server, stable across renders. */
     syncNote:
@@ -96,6 +96,16 @@ export async function fundSummary() {
         ? `পরিবারের স্বচ্ছতা শিট থেকে হালনাগাদ · শেষ সিঙ্ক ${agoBn(sheet.fetchedAt)}`
         : 'এখন সাইটের যাচাইকৃত donation হিসাব দেখানো হচ্ছে — শিট সিঙ্ক হলে হিসাবটি নিজেই হালনাগাদ হবে।',
   };
+}
+
+/**
+ * The full donation ledger from the family's Google Sheet (Bkash 1,
+ * Nagad, Bkash 2/3, P2P, Bank) — every TrxID + amount, for the /donate
+ * ledger table. Null when the sheet can't be read (caller falls back
+ * to verified donations / hides the table).
+ */
+export async function getDonationLedger(): Promise<SheetLedger | null> {
+  return getSheetLedger();
 }
 
 /* ─────────────────────────── private app ─────────────────────────────── */

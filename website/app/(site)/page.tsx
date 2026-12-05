@@ -2,12 +2,11 @@ import Link from 'next/link';
 import { Container, WideContainer, Button, Eyebrow, Heading, Lead, Leaf } from '@/components/ui';
 import { Portrait } from '@/components/Portrait';
 import { MessageCard } from '@/components/MessageCard';
-import { Timeline } from '@/components/Timeline';
 import { UpdateCard } from '@/components/UpdateCard';
 import { DonateStrip } from '@/components/DonateStrip';
 import {
   approvedMessages, getProfile, latestUpdate, messageCount,
-  publicTreatmentEvents, fundSummary,
+  fundSummary,
 } from '@/lib/queries';
 import { site, currency } from '@/lib/site';
 import { toBnNum } from '@/lib/format';
@@ -27,12 +26,11 @@ export const dynamic = 'force-dynamic';
  * visitor has met her.
  */
 export default async function HomePage() {
-  const [profile, update, messages, total, events, fund] = await Promise.all([
+  const [profile, update, messages, total, fund] = await Promise.all([
     getProfile(),
     latestUpdate(),
     approvedMessages(3),
     messageCount(),
-    publicTreatmentEvents(),
     fundSummary(),
   ]);
 
@@ -156,30 +154,7 @@ export default async function HomePage() {
         </WideContainer>
       </section>
 
-      {/* ══════════ 5 · TREATMENT JOURNEY ══════════ */}
-      <section className="py-16 sm:py-24">
-        <Container>
-          <div className="text-center">
-            <span className="text-2xl" aria-hidden>🌱</span>
-            <Heading className="mt-3">Treatment Journey</Heading>
-            <Lead className="mx-auto mt-3 max-w-lg">
-              প্রতিটি ধাপ — পরিবার ও চিকিৎসকদের অনুমতি নিয়ে প্রকাশিত।
-            </Lead>
-          </div>
-
-          <div className="mt-10">
-            <Timeline events={events} />
-          </div>
-
-          <div className="mt-10 flex justify-center">
-            <Button href="/journey" variant="secondary">
-              বিস্তারিত Journey দেখুন →
-            </Button>
-          </div>
-        </Container>
-      </section>
-
-      {/* ══════════ 6 · HELP SABIHA ══════════ */}
+      {/* ══════════ 5 · HELP SABIHA ══════════ */}{/* ══════════ 6 · HELP SABIHA ══════════ */}
       <DonateStrip fund={fund} preview />
 
       {/* ══════════ 7 · ABOUT ══════════ */}

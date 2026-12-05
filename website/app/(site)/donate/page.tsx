@@ -1,7 +1,8 @@
 import type { Metadata } from 'next';
 import { Container, Eyebrow, Heading, Lead, Leaf } from '@/components/ui';
 import { DonateStrip } from '@/components/DonateStrip';
-import { fundSummary } from '@/lib/queries';
+import { DonationLedger } from '@/components/DonationLedger';
+import { fundSummary, getDonationLedger } from '@/lib/queries';
 import { site } from '@/lib/site';
 
 export const metadata: Metadata = {
@@ -12,7 +13,7 @@ export const metadata: Metadata = {
 export const dynamic = 'force-dynamic';
 
 export default async function DonatePage() {
-  const fund = await fundSummary();
+  const [fund, ledger] = await Promise.all([fundSummary(), getDonationLedger()]);
 
   return (
     <div className="py-14 sm:py-8">
@@ -29,47 +30,31 @@ export default async function DonatePage() {
         <DonateStrip fund={fund} />
       </div>
 
-      {/* transparency dashboard — the family's public ledger */}
-      <Container className="max-w-2xl pt-12">
-        <div className="rounded-3xl border border-sage-200 bg-sage-50/70 p-6 shadow-soft sm:p-7">
-          <div className="flex items-center gap-2.5">
-            <span className="text-xl" aria-hidden>📊</span>
-            <h2 className="font-bn text-base font-semibold text-ink">স্বচ্ছতা ড্যাশবোর্ড</h2>
+      {/* beautiful TrxID + amount ledger from the family's Google Sheet */}
+      {ledger ? (
+        <Container className="max-w-4xl pt-12 pb-14">
+          <DonationLedger ledger={ledger} target={fund.target} />
+        </Container>
+      ) : (
+        <Container className="max-w-4xl pt-12 pb-14">
+          <div className="rounded-3xl border border-line/70 bg-sage-50/70 p-8 sm:p-10 shadow-soft text-center">
+            <span className="text-2xl mb-4 inline-block" aria-hidden>⚠️</span>
+            <h2 className="font-bn text-base font-semibold text-ink">লিডগার লোড করা যাচ্ছে না</h2>
+            <p className="mt-3 font-bn text-sm leading-relaxed text-muted">
+              পরিবারের গুগল শিট থেকে হিসাব সংগ্রহে সমস্যা হচ্ছে। এখন verified donation হিসাব দেখানো হচ্ছে। দয়া করে কয়েক মিনিট পর আবার চেষ্টা করুন অথবা সরাসরি শিট দেখুন।
+            </p>
+            <a
+              href={site.donation.transparencyUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="mt-4 inline-flex items-center gap-2 rounded-full border border-sage-300 bg-white px-4 py-2 font-bn text-sm font-medium text-sage-700 transition-colors hover:border-sage-400 hover:text-sage-800"
+            >
+              পরিবারের ট্রান্সপারেন্সি শিট দেখুন ↗
+            </a>
           </div>
-          <p className="mt-3 font-bn text-sm leading-relaxed text-muted">
-            পরিবার প্রতিটি অনুদান ও উত্তোলনের হিসাব একটি <strong>public Google Sheet</strong>-এ
-            রাখছে। এই ওয়েবসাইটের ফান্ড বার প্রতি ৫ মিনিটে শিট থেকে হালনাগাদ হয় —
-            যাচাইকৃত donation-এর হিসাবের সঙ্গে মিলিয়ে দেখুন।
-          </p>
-          <a
-            href={site.donation.transparencyUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="mt-4 inline-flex items-center gap-2 rounded-full border border-sage-300 bg-white px-4 py-2 font-bn text-sm font-medium text-sage-700 transition-colors hover:border-sage-400 hover:text-sage-800"
-          >
-            পরিবারের ট্রান্সপারেন্সি শিট দেখুন ↗
-          </a>
-        </div>
-      </Container>
+        </Container>
+      )}
 
-      <Container className="max-w-2xl pb-14 pt-8">
-        <div className="rounded-3xl border border-line/70 bg-white p-6 shadow-soft">
-          <h2 className="font-bn text-base font-semibold text-ink">Donation transparency</h2>
-          <ul className="mt-4 space-y-2.5">
-            {[
-              'প্রতিটি donation পরিবার ম্যানুয়ালি যাচাই করে।',
-              'যাচাই না হওয়া কোনো টাকা মোট হিসাবে যোগ হয় না।',
-              'এই ওয়েবসাইট কখনো আপনার PIN, password বা OTP চাইবে না।',
-              'সরাসরি টাকা না পাঠাতে চাইলে শুধু একটি ভালো কথা লিখলেও যথেষ্ট।',
-            ].map((t) => (
-              <li key={t} className="flex gap-2.5 font-bn text-sm leading-relaxed text-muted">
-                <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-sage-400" aria-hidden />
-                {t}
-              </li>
-            ))}
-          </ul>
-        </div>
-      </Container>
     </div>
   );
 }

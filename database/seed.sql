@@ -22,15 +22,7 @@ on conflict do nothing;
 insert into fund_goal (target, label) values (500000, 'Treatment Fund')
 on conflict do nothing;
 
--- ── treatment journey (public timeline) ─────────────────────────────────
-insert into treatment_events (title, description, event_date, event_type, status, visibility) values
-  ('Operation',           'অপারেশন সফলভাবে সম্পন্ন হয়েছে। সাবিহা এখন বিশ্রামে — রিকভারি ভালো যাচ্ছে।', current_date,      'treatment',    'completed', 'public'),
-  ('Diagnosis',            'চিকিৎসকদের পরামর্শে পরবর্তী ধাপ নির্ধারণ করা হয়েছে।',        current_date - 20, 'health',       'completed', 'public'),
-  ('Treatment started',    'চিকিৎসা শুরু হয়েছে। পরিবার ও চিকিৎসকদের পর্যবেক্ষণে আছেন।',   current_date - 10, 'treatment',    'completed', 'public'),
-  ('First Chemotherapy',   'আজ সাবিহার প্রথম chemotherapy দেওয়ার সিদ্ধান্ত নেওয়া হয়েছে।', current_date + 1,  'chemotherapy', 'scheduled', 'public'),
-  ('Next step',            'চিকিৎসকের পরবর্তী পরামর্শের অপেক্ষায়।',                        current_date + 15, 'treatment',    'scheduled', 'public'),
-  -- private: only visible inside Sabiha's Day
-  ('Doctor''s Notes',      'ব্যক্তিগত নোট — শুধু সাবিহার অ্যাপে দেখা যাবে।',              current_date,      'health',       'ongoing',   'private');
+-- Treatment journey timeline removed — no demo treatment events seeded.
 
 -- ── updates ─────────────────────────────────────────────────────────────
 insert into updates (title, content, update_type, published, published_at, notify_app) values
@@ -47,15 +39,8 @@ insert into updates (title, content, update_type, published, published_at, notif
    'এতগুলো ভালো কথা পাঠানোর জন্য সবাইকে ধন্যবাদ। সাবিহা প্রতিদিন বার্তাগুলো পড়ে।',
    'general', true, now() - interval '4 days', false);
 
--- ── a few approved messages, so the wall is not empty ───────────────────
-insert into messages (name, message, category, anonymous, status, approved_at) values
-  ('একজন বন্ধু', 'সাবিহা, তুমি একা নও। আমরা সবাই তোমার জন্য দোয়া করছি। প্রতিটা দিন তুমি আরেকটু শক্ত হচ্ছে — আমরা সেটা জানি।', 'support',  false, 'approved', now() - interval '6 days'),
-  (null,          'আজকের দিনটা কঠিন হতে পারে। কিন্তু তুমি এর চেয়েও শক্ত।',                                                    'courage',  true,  'approved', now() - interval '5 days'),
-  ('তানভীর',      'প্রতিদিন তোমার জন্য দোয়া করি। আল্লাহ তোমাকে সম্পূর্ণ শিফা দিন।',                                            'dua',      false, 'approved', now() - interval '4 days'),
-  ('কলেজের ব্যাচমেট', 'ক্লাসের নোট জমা আছে, চিন্তা করো না। ফিরে এলে সব একসাথে পড়ব। ❤️',                                          'love',     false, 'approved', now() - interval '3 days'),
-  (null,          'ধীরে ধীরে, একদিন একদিন করে। তাড়াহুড়ো নেই।',                                                                'hope',     true,  'approved', now() - interval '2 days'),
-  ('নুসরাত আপু',  'তোমার হাসিটা আমাদের সবচেয়ে প্রিয় জিনিস। আবার হাসবে, ইনশাআল্লাহ।',                                          'love',     false, 'approved', now() - interval '1 day'),
-  ('রিদওয়ান',     'আজ তোমার জন্য দোয়া করেছি। তুমি অনেক সাহসী।',                                                              'dua',      false, 'approved', now());
+-- Real messages arrive via Google Sheet inbox → admin approval → website.
+-- No fake/demo messages are seeded.
 
 -- ── duas & dhikr reference content ─────────────────────────────────────
 insert into duas (title, arabic, transliteration, translation, category, sort_order) values
