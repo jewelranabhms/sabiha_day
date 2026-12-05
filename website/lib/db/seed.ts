@@ -124,7 +124,7 @@ export const seed = {
   ],
 
   // Treatment journey timeline removed — no demo treatment events seeded.
-  treatment_events: []
+  treatment_events: [],
 
   // Donations are driven by the family's Google Sheet ledger (lib/sheet.ts).
   // No fake/demo donations are seeded.
